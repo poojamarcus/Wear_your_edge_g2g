@@ -45,6 +45,24 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
 ));
 Input.displayName = "Input";
 
+/** Password field with a show / hide toggle. */
+export function PasswordInput({ className, ...p }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [show, setShow] = React.useState(false);
+  return (
+    <div className="relative">
+      <input type={show ? "text" : "password"} className={cn(field, "h-10 pr-16", className)} {...p} />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        className="absolute inset-y-0 right-2 my-auto h-7 rounded-full px-2 text-xs font-medium text-brown-elegant hover:bg-champagne-light"
+        aria-label={show ? "Hide password" : "Show password"}
+      >
+        {show ? "Hide" : "Show"}
+      </button>
+    </div>
+  );
+}
+
 export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
   ({ className, ...p }, ref) => <textarea ref={ref} className={cn(field, "min-h-[88px]", className)} {...p} />,
 );

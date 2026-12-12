@@ -23,7 +23,7 @@ export async function api<T = unknown>(path: string, body?: unknown, method?: st
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, "Cannot reach the styling server. Is the backend running?");
+    throw new ApiError(0, "The styling server isn’t running, so AI features are unavailable. Start it (see the Setup page at /setup) and try again.");
   }
   if (!res.ok) {
     let msg = res.statusText;

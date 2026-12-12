@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/variants";
+import { isSupabaseConfigured } from "@/lib/config";
 
 const SWATCHES = [
   { name: "Kanjeevaram maroon", hex: "#7B1E2B", fabric: "Silk saree" },
@@ -31,6 +32,9 @@ export default function Landing() {
       <header className="container flex h-20 items-center justify-between">
         <Logo />
         <nav className="flex items-center gap-2">
+          {!isSupabaseConfigured() && (
+            <Link href="/setup" className={buttonVariants({ variant: "soft", size: "sm" })}>Finish setup</Link>
+          )}
           <Link href="/login" className={buttonVariants({ variant: "ghost" })}>Log in</Link>
           <Link href="/signup" className={buttonVariants()}>Get started</Link>
         </nav>

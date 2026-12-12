@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { AuthShell } from "@/components/auth-shell";
-import { Alert, Button, Field, Input } from "@/components/ui";
+import { Alert, Button, Field, PasswordInput } from "@/components/ui";
+import { friendlyAuthError } from "@/lib/config";
 import { supabase } from "@/lib/supabase/client";
 
 export default function ResetPassword() {
@@ -18,7 +19,7 @@ export default function ResetPassword() {
     setLoading(true);
     const { error } = await supabase().auth.updateUser({ password });
     setLoading(false);
-    if (error) setError(error.message);
+    if (error) setError(friendlyAuthError(error.message));
     else setDone(true);
   }
 
@@ -32,10 +33,10 @@ export default function ResetPassword() {
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <Field label="New password">
-            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+            <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
           </Field>
           <Field label="Confirm password">
-            <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required />
+            <PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required />
           </Field>
           {error && <Alert tone="error">{error}</Alert>}
           <Button type="submit" className="w-full" loading={loading}>Update password</Button>

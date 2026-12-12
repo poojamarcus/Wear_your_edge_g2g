@@ -354,7 +354,8 @@ begin
 end $$;
 
 alter table public.occasions enable row level security;
-create policy "occasions readable" on public.occasions for select to authenticated using (true);
+-- occasions are non-personal reference data (also used by the /setup health check)
+create policy "occasions readable" on public.occasions for select to anon, authenticated using (true);
 
 -- =====================================================================
 -- Private storage: every object lives under "<user_id>/..."
