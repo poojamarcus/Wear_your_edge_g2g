@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_model: str = "gpt-4.1-mini"
 
-    frontend_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    frontend_origins: str = "http://localhost:3001,http://127.0.0.1:3001"
     max_image_bytes: int = 10 * 1024 * 1024
 
     @field_validator("supabase_url", "supabase_anon_key", "supabase_service_role_key", "gemini_api_key", "openai_api_key")
@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     def origins(self) -> list[str]:
         found = [o.strip().rstrip("/") for o in self.frontend_origins.split(",") if o.strip()]
         # always allow both local spellings of the dev site
-        for local in ("http://localhost:3000", "http://127.0.0.1:3000"):
+        for local in ("http://localhost:3001", "http://127.0.0.1:3001"):
             if local not in found:
                 found.append(local)
         return found

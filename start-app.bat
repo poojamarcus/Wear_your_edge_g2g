@@ -47,8 +47,8 @@ start "Wear_Your_Edge - WEBSITE (keep open)" cmd /k "cd /d %~dp0frontend && npm 
 
 echo.
 echo  Starting... your browser will open in about 30 seconds.
-echo  Website:      http://localhost:3000
-echo  Setup check:  http://localhost:3000/setup
+echo  Website:      http://localhost:3001
+echo  Setup check:  http://localhost:3001/setup
 echo.
 timeout /t 30 >nul
-start "" http://localhost:3000/setup
+start "" http://localhost:3001/setup

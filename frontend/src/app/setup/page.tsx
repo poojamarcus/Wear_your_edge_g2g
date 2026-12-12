@@ -135,7 +135,7 @@ export default function SetupPage() {
             <li>In Supabase, open <strong>SQL Editor → New query</strong>.</li>
             <li>Open <code className="rounded bg-champagne-light px-1">supabase\migrations\0001_init.sql</code> in VS Code, copy everything, paste it in and click <strong>Run</strong>.</li>
             <li>Do the same with <code className="rounded bg-champagne-light px-1">supabase\seed.sql</code>.</li>
-            <li>In <strong>Authentication → URL Configuration</strong>, set Site URL to <code>http://localhost:3000</code> and add <code>http://localhost:3000/auth/callback</code> to Redirect URLs.</li>
+            <li>In <strong>Authentication → URL Configuration</strong>, set Site URL to <code>http://localhost:3001</code> and add <code>http://localhost:3001/auth/callback</code> to Redirect URLs.</li>
           </ol>
         </Step>
 

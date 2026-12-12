@@ -37,7 +37,7 @@ No rule is ever inferred from religion, region, culture or appearance. With noth
 ### 1. Supabase
 1. Create a project at supabase.com.
 2. In the SQL editor, run `supabase/migrations/0001_init.sql`, then `supabase/seed.sql`.
-3. Under **Auth → URL configuration**, set the Site URL to `http://localhost:3000` and add the redirect URL `http://localhost:3000/auth/callback`.
+3. Under **Auth → URL configuration**, set the Site URL to `http://localhost:3001` and add the redirect URL `http://localhost:3001/auth/callback`.
 4. Email confirmation is on by default. Keep it on for email verification.
 
 ### 2. Backend
@@ -57,7 +57,7 @@ python -m pytest -q             # rules engine, OpenCV, insights, auth guard
 cd frontend
 npm install
 copy .env.local.example .env.local   # fill in Supabase URL + anon key, API URL
-npm run dev                          # http://localhost:3000
+npm run dev                          # http://localhost:3001
 ```
 
 ## Feature map
