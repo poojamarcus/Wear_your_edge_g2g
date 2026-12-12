@@ -1,6 +1,9 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_PLACEHOLDERS = ("your-", "your_", "placeholder", "<", "changeme")
 
 
 class Settings(BaseSettings):
@@ -18,12 +21,24 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_model: str = "gpt-4.1-mini"
 
-    frontend_origins: str = "http://localhost:3000"
+    frontend_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     max_image_bytes: int = 10 * 1024 * 1024
+
+    @field_validator("supabase_url", "supabase_anon_key", "supabase_service_role_key", "gemini_api_key", "openai_api_key")
+    @classmethod
+    def _drop_placeholders(cls, v: str) -> str:
+        """Treat example/placeholder values from .env.example as 'not set'."""
+        v = (v or "").strip()
+        return "" if any(p in v.lower() for p in _PLACEHOLDERS) else v
 
     @property
     def origins(self) -> list[str]:
-        return [o.strip() for o in self.frontend_origins.split(",") if o.strip()]
+        found = [o.strip().rstrip("/") for o in self.frontend_origins.split(",") if o.strip()]
+        # always allow both local spellings of the dev site
+        for local in ("http://localhost:3000", "http://127.0.0.1:3000"):
+            if local not in found:
+                found.append(local)
+        return found
 
 
 @lru_cache
