@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-ivory text-charcoal antialiased; }
+  h1, h2, h3 { @apply font-serif tracking-tight; }
+  ::selection { @apply bg-rose-soft; }
+}
+
+/* subtle jaali-inspired lattice used on hero / section backgrounds */
+.jaali {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(184, 138, 142, 0.14) 0 2px, transparent 3px),
+    radial-gradient(circle at 0 0, rgba(201, 174, 132, 0.16) 0 14px, transparent 15px),
+    radial-gradient(circle at 100% 100%, rgba(201, 174, 132, 0.16) 0 14px, transparent 15px);
+  background-size: 36px 36px;
+}
+
+.prose-chat p { @apply mb-2 last:mb-0; }
+.prose-chat ul { @apply mb-2 list-disc pl-5; }
+.prose-chat ol { @apply mb-2 list-decimal pl-5; }
+.prose-chat strong { @apply font-semibold; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
