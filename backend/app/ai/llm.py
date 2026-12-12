@@ -32,6 +32,23 @@ class AIError(HTTPException):
         super().__init__(502, f"AI service error: {msg}")
 
 
+def _friendly(e: Exception) -> HTTPException:
+    """Explain common provider problems in plain language."""
+    m = str(e).lower()
+    if "free tier is not available" in m or "billing" in m:
+        return HTTPException(
+            503,
+            "Your AI key is connected, but Google has not enabled free AI for that Google account. "
+            "Turn on billing at aistudio.google.com/billing, or create a key with a personal Gmail account "
+            "and put it in backend/.env.",
+        )
+    if "api key not valid" in m or "api_key_invalid" in m or "invalid api key" in m or "incorrect api key" in m:
+        return HTTPException(503, "The AI key in backend/.env is not valid. Please create a new key and replace it.")
+    if "quota" in m or "resource_exhausted" in m or "rate limit" in m or "429" in m:
+        return HTTPException(429, "The AI is busy or your free daily limit is used up. Please wait a minute and try again.")
+    return AIError(str(e)[:200])
+
+
 Image = tuple[bytes, str]  # (data, mime type)
 
 
@@ -114,7 +131,7 @@ async def generate_json(
         raise
     except Exception as e:  # provider SDK errors
         log.exception("LLM call failed")
-        raise AIError(str(e)[:200]) from e
+        raise _friendly(e) from e
     return _parse_json(text)
 
 
@@ -143,5 +160,5 @@ async def generate_image(prompt: str, references: list[Image] | None = None) -> 
         raise
     except Exception as e:
         log.exception("image generation failed")
-        raise AIError(str(e)[:200]) from e
+        raise _friendly(e) from e
     raise AIError("the image model returned no image (it may have declined the prompt)")
