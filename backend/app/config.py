@@ -15,9 +15,11 @@ class Settings(BaseSettings):
 
     ai_provider: str = "gemini"
     gemini_api_key: str = ""
-    gemini_text_model: str = "gemini-2.5-flash"
-    gemini_vision_model: str = "gemini-2.5-flash"
+    gemini_text_model: str = "gemini-flash-latest"
+    gemini_vision_model: str = "gemini-flash-latest"
     gemini_image_model: str = "gemini-2.5-flash-image"
+    # tried in order when the main model is busy or retired
+    gemini_fallback_models: str = "gemini-3.8-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest"
     openai_api_key: str = ""
     openai_model: str = "gpt-4.1-mini"
 
@@ -30,6 +32,10 @@ class Settings(BaseSettings):
         """Treat example/placeholder values from .env.example as 'not set'."""
         v = (v or "").strip()
         return "" if any(p in v.lower() for p in _PLACEHOLDERS) else v
+
+    @property
+    def fallback_models(self) -> list[str]:
+        return [m.strip() for m in self.gemini_fallback_models.split(",") if m.strip()]
 
     @property
     def origins(self) -> list[str]:

@@ -32,6 +32,12 @@ class AIError(HTTPException):
         super().__init__(502, f"AI service error: {msg}")
 
 
+def _retryable(e: Exception) -> bool:
+    m = str(e).lower()
+    return any(k in m for k in ("503", "unavailable", "overloaded", "high demand", "429", "resource_exhausted",
+                                "404", "not_found", "no longer available", "500", "internal"))
+
+
 def _friendly(e: Exception) -> HTTPException:
     """Explain common provider problems in plain language."""
     m = str(e).lower()
@@ -46,6 +52,8 @@ def _friendly(e: Exception) -> HTTPException:
         return HTTPException(503, "The AI key in backend/.env is not valid. Please create a new key and replace it.")
     if "quota" in m or "resource_exhausted" in m or "rate limit" in m or "429" in m:
         return HTTPException(429, "The AI is busy or your free daily limit is used up. Please wait a minute and try again.")
+    if "503" in m or "unavailable" in m or "high demand" in m or "overloaded" in m:
+        return HTTPException(503, "Google's AI is very busy right now. Please try again in a minute.")
     return AIError(str(e)[:200])
 
 
@@ -99,19 +107,32 @@ async def generate_json(
             from google import genai
             from google.genai import types
 
-            client = genai.Client(api_key=s.gemini_api_key)
+            client = genai.Client(api_key=s.gemini_api_key, http_options=types.HttpOptions(api_version="v1beta"))
             parts: list[Any] = [types.Part.from_bytes(data=d, mime_type=m) for d, m in images or []]
             parts.append(prompt)
-            resp = await client.aio.models.generate_content(
-                model=s.gemini_vision_model if images else s.gemini_text_model,
-                contents=parts,
-                config=types.GenerateContentConfig(
-                    system_instruction=system,
-                    response_mime_type="application/json",
-                    temperature=temperature,
-                ),
-            )
-            text = resp.text or ""
+            primary = s.gemini_vision_model if images else s.gemini_text_model
+            models = list(dict.fromkeys([primary, *s.fallback_models]))
+            text = ""
+            for i, model in enumerate(models):
+                try:
+                    resp = await client.aio.models.generate_content(
+                        model=model,
+                        contents=parts,
+                        config=types.GenerateContentConfig(
+                            system_instruction=system,
+                            response_mime_type="application/json",
+                            temperature=temperature,
+                        ),
+                    )
+                    text = resp.text or ""
+                    if text.strip():
+                        break
+                except Exception as e:
+                    # busy / unavailable / retired model -> try the next one
+                    if i < len(models) - 1 and _retryable(e):
+                        log.warning("model %s unavailable (%s); trying %s", model, str(e)[:80], models[i + 1])
+                        continue
+                    raise
         else:
             from openai import AsyncOpenAI
 
@@ -144,7 +165,7 @@ async def generate_image(prompt: str, references: list[Image] | None = None) -> 
         from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=s.gemini_api_key)
+        client = genai.Client(api_key=s.gemini_api_key, http_options=types.HttpOptions(api_version="v1beta"))
         parts: list[Any] = [types.Part.from_bytes(data=d, mime_type=m) for d, m in references or []]
         parts.append(prompt)
         resp = await client.aio.models.generate_content(
@@ -160,5 +181,11 @@ async def generate_image(prompt: str, references: list[Image] | None = None) -> 
         raise
     except Exception as e:
         log.exception("image generation failed")
+        if "quota" in str(e).lower() or "resource_exhausted" in str(e).lower():
+            raise HTTPException(
+                402,
+                "AI concept images aren't included in your Google AI plan (free keys have no image quota). "
+                "Your moodboard above still shows the complete look. Enable billing at aistudio.google.com/billing to turn this on.",
+            ) from e
         raise _friendly(e) from e
     raise AIError("the image model returned no image (it may have declined the prompt)")
