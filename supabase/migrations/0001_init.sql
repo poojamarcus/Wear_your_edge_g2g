@@ -372,3 +372,19 @@ create policy "own wardrobe objects update" on storage.objects for update to aut
   using (bucket_id = 'wardrobe' and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "own wardrobe objects delete" on storage.objects for delete to authenticated
   using (bucket_id = 'wardrobe' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- =====================================================================
+-- API role privileges (newer Supabase projects do not grant these by default)
+-- =====================================================================
+
+grant usage on schema public to anon, authenticated;
+
+-- signed-in users: full access, filtered by RLS policies
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on function public.log_wear(uuid, date) to authenticated;
+
+-- not signed in: only the public occasion list
+grant select on public.occasions to anon;
+
+-- tables created later in this schema get the same access for signed-in users
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
