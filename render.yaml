@@ -28,3 +28,22 @@ services:
         value: gemini-flash-latest
       - key: GEMINI_FALLBACK_MODELS
         value: gemini-3.8-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest
+
+  # The Next.js website (frontend/).
+  - type: web
+    name: wear-your-edge
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npx next start -p $PORT
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: NEXT_PUBLIC_API_URL
+        sync: false

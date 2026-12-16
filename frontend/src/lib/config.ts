@@ -1,7 +1,7 @@
 // Detects whether the app has been connected to a real Supabase project.
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").trim().replace(/\/+$/, "");
 
 export function isSupabaseConfigured(url = SUPABASE_URL, key = SUPABASE_ANON_KEY): boolean {
   return (

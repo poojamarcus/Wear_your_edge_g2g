@@ -31,7 +31,7 @@ export default function Dashboard() {
       setSummary(idn.data?.summary_approved ? idn.data.summary : null);
       setCounts({ wardrobe: w.count ?? 0, saved: s.count ?? 0, memory: m.count ?? 0 });
     })();
-    fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/api/health`)
+    fetch(`${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").trim().replace(/\/+$/, "")}/api/health`)
       .then((r) => r.json())
       .then(setHealth)
       .catch(() => setHealth("down"));

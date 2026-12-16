@@ -1,7 +1,7 @@
 "use client";
 import { supabase } from "./supabase/client";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").trim().replace(/\/+$/, "");
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
